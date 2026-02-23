@@ -8,6 +8,7 @@ const Navbar = () => {
         <NavLink className={({isActive})=> isActive ? "text-red-300" : ""} to="/recipes"> Recipes</NavLink>
         <NavLink className={({isActive})=> isActive ? "text-red-300" : ""} to='/about'>About</NavLink>
         <NavLink className={({isActive})=> isActive ? "text-red-300" : ""} to='/create-recipes'>Create</NavLink>
+        <NavLink className={({isActive})=> isActive ? "text-red-300" : ""} to='/fav'>Favroite</NavLink>
     
     </div>
   )

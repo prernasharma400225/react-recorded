@@ -1,4 +1,4 @@
-import React, { useContext } from 'react'
+import React, { useContext, useState} from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { recipecontext } from '../context/RecipeContext'
 import { useForm } from 'react-hook-form'
@@ -12,113 +12,160 @@ const SingleRecipe = () => {
   const recipe = data.find((recipe) => params.id == recipe.id)
   const { register, handleSubmit, reset } = useForm({
     defaultValues: {
-        title: recipe.title,
-        chef: recipe.chef,
-        image: recipe.image,
-        inst: recipe.inst,
-        desc: recipe.desc,
-        ingr: recipe.ingr,
-  }})
+      title: recipe?.title,
+      chef: recipe?.chef,
+      image: recipe?.image,
+      inst: recipe?.inst,
+      desc: recipe?.desc,
+      ingr: recipe?.ingr,
+    },
+  })
 
-  const submitHandler = (recipe) => {
-      const index = data.findIndex((recipe) => params.id == recipe.id)
-      const copydata = [...data];
-      copydata[index] = {...copydata[index], ...recipe}
-      setdata(copydata);
-      toast.success("Recipe undated!")
-      
+  const updateHandler = (recipe) => {
+    const index = data.findIndex((recipe) => params.id == recipe.id)
+    const copydata = [...data];
+    copydata[index] = { ...copydata[index], ...recipe }
+    setdata(copydata);
+    localStorage.setItem("recipes", JSON.stringify(copydata));
+    toast.success("Recipe undated!")
+
   }
 
 
-  
- 
+
+
   const DeleteHandler = () => {
     const filterdata = data.filter((r) => r.id != params.id)
     setdata(filterdata);
+    localStorage.setItem("recipes", JSON.stringify(filterdata));
     toast.success("recipe deleted");
     navigate("/recipes")
   }
 
 
-  return (recipe ?
-    <div className='w-full flex'>
-      <div className='left w-1/2 p-2'>
-        <h1 className='text-5xl font-black'>{recipe.title}</h1>
-        <img className='h-[20vh]' src={recipe.image} alt="" />
-        <p>{recipe.chef}</p>
-        <p>{recipe.desc}</p>
-      </div>
 
 
-      <form className='w-1/2 p-2' onSubmit={handleSubmit(submitHandler)}>
-        <input
-          className='block border-b outline-0 p-2'
-          {...register('image')}
-          type="url"
-         
-          placeholder='Enter image URL' />
-        <small
-          className='text-red-400'>
-          This is how the error is shown
-        </small>
-        <input
-          className='block border-b outline-0 p-2'
-          {...register("title")}
-          type="text"
-          
-          placeholder='recipe name' />
-        <input
-          className='block border-b outline-0 p-2'
-          {...register("chef")}
-          type="text"
-          
-          placeholder='chef name' />
-
-        <textarea
-          
-          className='block border-b outline-0 p-2'
-          {...register("desc")}
-          placeholder='//start from here'
-        ></textarea>
-
-        <textarea
-
-          className='block border-b outline-0 p-2'
-          {...register("ingr")}
-          placeholder='//write ingredients seperated bt comma'
-        ></textarea>
+ const [favroite, setfavroite] = useState(
+  JSON.parse(localStorage.getItem("fav") )
+);
 
 
-        <textarea
+  const FavHandler = () => {
+    let copyfav = [...favroite]
+    setfavroite(copyfav)
+    copyfav.push(recipe)
+    
+    localStorage.setItem("fav", JSON.stringify(favroite))
+  }
 
-          className='block border-b outline-0 p-2'
-          {...register("inst")}
-          placeholder='//start from here'
-        ></textarea>
+  const UnFavHandler = () => { 
+    const filterfav = favroite.filter(f = f.id != recipe?.id) ;
+    setfavroite(filterfav)
+    localStorage.setItem('fav', JSON.stringify(filterfav))
+  }
 
-        <select
-          
-          className='block border-b outline-0 p-2'
-          {...register("category")}
-        >
-          <option value="breakfast">Breakfast</option>
-          <option value="lunch">Lunch</option>
-          <option value="supper">Supper</option>
-          <option value="dinner">Dinner</option>
+  //   useEffect(() => {
+  //   console.log("singleRecipe.jsx Mounted");
 
-        </select>
-        <button className='mt-5 block bg-blue-500 px-4 py-2 rounded'>Update Recipe</button>
-        <button onClick={DeleteHandler} className='mt-5 block bg-red-400 px-4 py-2 rounded'>Delete Recipe</button>
+  //   return () => {
+  //     console.log("singleRecipe.jsx Unmounted");
+
+  //   }
+  // }, [favroite])
+ 
 
 
-      </form>
 
+
+
+return (recipe ?
+  <div className='w-full flex'>
+
+    <div className='relative left w-1/2 p-10'>
+
+      {favroite.find((f) => f.id == recipe?.id) ? (
+        <i onClick={UnFavHandler} className="right-[5%] absolute text-3xl text-red-400 ri-heart-line"></i>
+      ) : (
+        <i onClick={FavHandler} className="right-[5%] absolute text-3xl text-red-400  ri-heart-fill"></i>
+      )}
+
+
+      <h1 className='text-5xl font-black'>{recipe.title}</h1>
+      <img className='h-[20vh]' src={recipe.image} alt="" />
+      <p>{recipe.chef}</p>
+      <p>{recipe.desc}</p>
     </div>
-    : (
-      "Loading..."
-    )
 
-  );
+
+    <form className='w-1/2 p-2' onSubmit={handleSubmit(updateHandler)}>
+      <input
+        className='block border-b outline-0 p-2'
+        {...register('image')}
+        type="url"
+
+        placeholder='Enter image URL' />
+      <small
+        className='text-red-400'>
+        This is how the error is shown
+      </small>
+      <input
+        className='block border-b outline-0 p-2'
+        {...register("title")}
+        type="text"
+
+        placeholder='recipe name' />
+      <input
+        className='block border-b outline-0 p-2'
+        {...register("chef")}
+        type="text"
+
+        placeholder='chef name' />
+
+      <textarea
+
+        className='block border-b outline-0 p-2'
+        {...register("desc")}
+        placeholder='//start from here'
+      ></textarea>
+
+      <textarea
+
+        className='block border-b outline-0 p-2'
+        {...register("ingr")}
+        placeholder='//write ingredients seperated bt comma'
+      ></textarea>
+
+
+      <textarea
+
+        className='block border-b outline-0 p-2'
+        {...register("inst")}
+        placeholder='//start from here'
+      ></textarea>
+
+      <select
+
+        className='block border-b outline-0 p-2'
+        {...register("category")}
+      >
+        <option value="breakfast">Breakfast</option>
+        <option value="lunch">Lunch</option>
+        <option value="supper">Supper</option>
+        <option value="dinner">Dinner</option>
+
+      </select>
+      <button className='mt-5 block bg-blue-500 px-4 py-2 rounded'>Update Recipe</button>
+      <button onClick={DeleteHandler} className='mt-5 block bg-red-400 px-4 py-2 rounded'>Delete Recipe</button>
+
+
+    </form>
+
+  </div>
+  : (
+    "Loading..."
+  )
+
+);
 
 }
 
