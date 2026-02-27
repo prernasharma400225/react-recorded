@@ -45,9 +45,9 @@ const SingleRecipe = () => {
 
 
 
- const [favroite, setfavroite] = useState(
-  JSON.parse(localStorage.getItem("fav") )
-);
+  const [favroite, setfavroite] = useState(
+    JSON.parse(localStorage.getItem("fav")) || []
+  );
 
 
   const FavHandler = () => {
@@ -59,7 +59,7 @@ const SingleRecipe = () => {
   }
 
   const UnFavHandler = () => { 
-    const filterfav = favroite.filter(f = f.id != recipe?.id) ;
+    const filterfav = favroite.filter((f) = f.id != recipe?.id) ;
     setfavroite(filterfav)
     localStorage.setItem('fav', JSON.stringify(filterfav))
   }

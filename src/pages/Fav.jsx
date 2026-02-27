@@ -2,7 +2,7 @@ import React from 'react'
 import RecipeCard from '../components/RecipeCard';
 
 const Fav = () => {
-    const favroite = JSON.parse(localStorage.getItem("fav") || []);
+    const favroite = JSON.parse(localStorage.getItem("fav") || "[]");
 
     const renderrecipe = favroite.map((recipe) => {
         <RecipeCard key={recipe.id} recipe= {recipe}/>
